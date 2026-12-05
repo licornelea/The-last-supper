@@ -209,20 +209,38 @@ async function leaveRoom() {
         </div>
       </header>
 
-      {screen === "home" && (
-        <section className="hero">
-          <div className="hero-image"/>
-          <div className="hero-shade"/>
-          <div className="hero-content">
-            <p className="eyebrow">JERUSALEM · YEAR 33</p>
-            <h1>THE LAST<br/><em>SUPPER</em></h1>
-            <div className="gold-rule"/>
-            <p className="tagline">One supper. Twelve disciples. One treason.</p>
-            <button className="primary-button" onClick={() => setScreen("setup")}><Play size={16} fill="currentColor"/> PLAY</button>
-          </div>
-          <div className="hero-bottom"><span>JERUSALEM</span><span>MMXXXIII</span></div>
-        </section>
-      )}
+      
+{screen === "intro" && room && (
+  <section className="cinematic">
+    <video
+      className="intro-video"
+      src="/videos/intro.mp4"
+      autoPlay
+      muted
+      playsInline
+      onEnded={skipIntro}
+    />
+
+    <div className="cinematic-overlay" />
+
+    <div className="cinematic-content">
+      <button
+        className="primary-button"
+        disabled={busy}
+        onClick={skipIntro}
+      >
+        SKIP INTRO
+      </button>
+
+      <p className="small-note">
+        The other players will also see the transition.
+      </p>
+
+      {message && <div className="error">{message}</div>}
+    </div>
+  </section>
+)}
+
 
       {screen === "setup" && (
         <section className="panel-page">

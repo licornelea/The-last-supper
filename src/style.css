@@ -94,3 +94,28 @@ input:focus { border-color:var(--gold); }
   .room-code-box { gap:8px; }
   .room-code-box strong { font-size:18px; }
 }
+.intro-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+
+.cinematic-overlay {
+  z-index: 1;
+  pointer-events: none;
+}
+
+.cinematic-content {
+  position: relative;
+  z-index: 2;
+}
+
+.cinematic {
+  position: relative;
+  overflow: hidden;
+  min-height: 100vh;
+  background: #080706;
+}
