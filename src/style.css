@@ -14,7 +14,7 @@ button { cursor:pointer; }
 .hero-image,.hero-shade,.cinematic-bg,.cinematic-overlay { position:absolute; inset:0; }
 .hero-image { background-image:url("https://commons.wikimedia.org/wiki/Special:FilePath/The-Last-Supper-Restored-Da-Vinci_32x16.jpg"); background-size:cover; background-position:center 45%; filter:sepia(.35) saturate(.72); transform:scale(1.02); }
 .hero-shade { background:linear-gradient(90deg,rgba(13,10,7,.82),rgba(17,12,8,.35),rgba(13,10,7,.72)),linear-gradient(0deg,#17130f 0%,transparent 35%,rgba(0,0,0,.2)); }
-.hero-content { position:relative; z-index:1; text-align:center; padding:60px 20px; max-width:760px; }
+.hero-content { position:relative; z-index:1; text-align:center; padding:30px 20px; max-width:760px; }
 .eyebrow { color:var(--gold); margin:0 0 20px; }
 h1,h2,h3 { font-family:Cinzel,serif; font-weight:500; }
 h1 { font-size:clamp(43px,8vw,90px); line-height:1.04; letter-spacing:.06em; margin:0; text-shadow:0 5px 35px #000; }

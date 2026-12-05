@@ -8,12 +8,12 @@ const supabase = supabaseUrl && supabaseKey ? createClient(supabaseUrl, supabase
 
 const roleDetails = {
   "John — The Captain": "Your vote counts twice during elimination votes.",
-  "Thomas — Le Voyant": "Chaque nuit, tu peux consulter secrètement le rôle d'un joueur.",
-  "Peter — Le Chasseur": "Lorsque tu es éliminé, tu peux immédiatement éliminer un joueur de ton choix.",
-  "Matthieu — Le Collecteur": "À partir du troisième tour de vote, tu peux utiliser une fois ta pièce d'or pour demander secrètement au meneur qui est Judas.",
-  "Jacques — Le Veilleur": "Chaque nuit, surveille un joueur différent. S'il est attaqué, tu découvres l'identité de son attaquant.",
-  "Judas": "Tu fais partie du camp des Traîtres. Chaque nuit, les Judas choisissent ensemble une victime.",
-  "Disciple fidèle": "Tu n'as pas de pouvoir spécial. Observe, débat et aide les autres disciples à découvrir Judas."
+  "Thomas — The Seer": "Every night, you can secretly discover another player's role.",
+  "Peter — The Hunter": "When you are eliminated, you can immediately eliminate a player of your choice.",
+  "Matthew — The Collector": "Starting from the third voting round, you may use your gold coin once to secretly ask the Game Master who Judas is without telling the other players.",
+  "James — The Watchman": "Every night, watch over a different player. If they are attacked, you discover the identity of their attacker.",
+  "Judas": "Each night, you and the other Judases secretly agree on one player to eliminate.",
+  "Loyal disciple": "You have no special abilities. Observe carefully, take part in the discussions, and help your fellow disciples uncover Judas."
 };
 
 function App() {
@@ -152,7 +152,7 @@ function App() {
     try {
       await navigator.clipboard.writeText(roomLink);
       setCopied(true); setTimeout(() => setCopied(false), 1800);
-    } catch { setMessage("Copie impossible : sélectionne le lien manuellement."); }
+    } catch { setMessage("Unable to copy: please select the link manually."); }
   }
 
   async function leaveRoom() {
@@ -291,13 +291,13 @@ function App() {
         </section>
       )}
 
-      <footer className="footer"><span>LA DERNIÈRE CÈNE</span><span>UN JEU DE BLUFF ET DE DÉDUCTION</span></footer>
+      <footer className="footer"><span>THE LAST SUPPER</span></footer>
     </main>
   );
 }
 
 function directorLabel(value) {
-  return value === "automatic" ? "Mode automatique" : "Mode meneur";
+  return value === "automatic" ? "Automatic mode" : "Game Master Mode";
 }
 
 export default App;
