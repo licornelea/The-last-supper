@@ -155,14 +155,42 @@ function App() {
     } catch { setMessage("Unable to copy: please select the link manually."); }
   }
 
-  async function leaveRoom() {
-    if (supabase && room?.code) {
-      await supabase.rpc("leave_room", { p_room_code: room.code }).catch(() => {});
+  
+async function leaveRoom() {
+  setBusy(true);
+  setMessage("");
+
+  try {
+    if (!supabase) {
+      throw new Error("Supabase n'est pas connecté.");
     }
-    setRoom(null); setPlayers([]); setMyRole(null); setMyPlayerId(null);
-    setScreen("home"); setRoomCode(""); setMessage("");
+
+    if (!room?.code) {
+      throw new Error("Aucune salle active.");
+    }
+
+    const { error } = await supabase.rpc("leave_room", {
+      p_room_code: room.code
+    });
+
+    if (error) throw error;
+
+    setRoom(null);
+    setPlayers([]);
+    setMyRole(null);
+    setMyPlayerId(null);
+    setScreen("home");
+    setRoomCode("");
     window.history.replaceState({}, "", "/");
+
+  } catch (error) {
+    console.error("Erreur leave_room :", error);
+    setMessage("Impossible de quitter la salle : " + error.message);
+  } finally {
+    setBusy(false);
   }
+}
+
 
   const playerCount = players.length;
   const versionLabel = room?.version === "small" ? "4–7 players · 1 Judas" : "8–12 players · 2 Judas";
