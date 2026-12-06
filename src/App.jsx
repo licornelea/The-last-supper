@@ -209,7 +209,28 @@ async function leaveRoom() {
         </div>
       </header>
 
-      
+{screen === "home" && (
+  <section className="hero">
+    <div className="hero-image"/>
+    <div className="hero-shade"/>
+    <div className="hero-content">
+    <p className="eyebrow">JERUSALEM · YEAR 33</p>
+    <h1>THE LAST<br/><em>SUPPER</em></h1>
+    <div className="gold-rule"/>
+    <p className="tagline">One meal. Twelve disciples. One betrayal.</p>
+    <button className="primary-button" onClick={() => setScreen("setup")}>
+      <Play size={16} fill="currentColor"/> PLAY
+    </button>
+    <p className="small-note">AN EXPERIENCE OF BLUFF AND DEDUCTION</p>
+    </div>
+    <div className="hero-bottom">
+      <span>JERUSALEM</span>
+      <span>MMXXXIII</span>
+    </div>
+  </section>
+)}
+
+
 {screen === "intro" && room && (
   <section className="cinematic">
     <video
