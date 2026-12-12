@@ -67,12 +67,6 @@ input:focus { border-color:var(--gold); }
 .player-row small { margin-left:auto; color:var(--gold); font:9px Cinzel,serif; letter-spacing:.1em; }
 .waiting-text { color:var(--muted); text-align:center; margin:24px 0; font-style:italic; }
 .text-button { display:flex; margin:20px auto 0; }
-.cinematic { flex:1; min-height:650px; position:relative; display:grid; place-items:center; overflow:hidden; }
-.cinematic-bg { background-image:url("https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=2200&q=85"); background-size:cover; background-position:center; filter:sepia(.45) brightness(.55); }
-.cinematic-overlay { background:radial-gradient(ellipse at center,rgba(15,11,7,.45),rgba(10,8,6,.92)); }
-.cinematic-content { position:relative; z-index:1; max-width:650px; text-align:center; padding:70px 24px; }
-.cinematic-content h2 { font-size:clamp(45px,7vw,72px); line-height:1.1; margin:0 0 25px; }
-.cinematic-content>p:not(.eyebrow):not(.scripture-note) { font-size:21px; line-height:1.5; color:#e2d5bf; }
 .cinematic-steps { display:flex; justify-content:center; gap:12px; flex-wrap:wrap; color:var(--gold); margin:30px 0; }
 .cinematic-steps i { color:#746044; font-style:normal; }
 .scripture-note { color:#aa9a80; font-style:italic; font-size:14px; margin:25px 0; }
@@ -94,6 +88,20 @@ input:focus { border-color:var(--gold); }
   .room-code-box { gap:8px; }
   .room-code-box strong { font-size:18px; }
 }
+
+.cinematic {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  min-height: 100vh;
+  flex: 0 0 100vh;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: #080706;
+  isolation: isolate;
+}
+
 .intro-video {
   position: absolute;
   inset: 0;
@@ -104,18 +112,21 @@ input:focus { border-color:var(--gold); }
 }
 
 .cinematic-overlay {
+  position: absolute;
+  inset: 0;
   z-index: 1;
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.15),
+    rgba(0, 0, 0, 0.25)
+  );
   pointer-events: none;
 }
 
 .cinematic-content {
   position: relative;
   z-index: 2;
-}
-
-.cinematic {
-  position: relative;
-  overflow: hidden;
-  min-height: 100vh;
-  background: #080706;
+  max-width: 650px;
+  text-align: center;
+  padding: 24px;
 }
