@@ -60,25 +60,65 @@ function App() {
     return () => { supabase.removeChannel(channel); };
   }, [room?.id]);
 
-  useEffect(() => {
-    if (room?.phase === "intro" && !introSkipped) setScreen("intro");
-    if (room?.phase === "lobby") setScreen("lobby");
-    if (room?.phase === "night" || room?.phase === "day" || room?.phase === "finished") setScreen("game");
-  }, [room?.phase]);
+  
+useEffect(() => {
+  if (room?.phase === "lobby") {
+    setScreen("lobby");
+  }
 
-  async function refreshRoom() {
-    if (!room?.id || !supabase) return;
-    const [{ data: r }, { data: p }] = await Promise.all([
-      supabase.from("rooms").select("*").eq("id", room.id).single(),
-      supabase.from("room_players").select("id,nickname,is_host,is_alive,intro_skipped,joined_at").eq("room_id", room.id).order("joined_at")
-    ]);
+  if (room?.phase === "intro" && !introSkipped) {
+    setScreen("intro");
+  }
+
+  if (room?.phase === "intro" && introSkipped) {
+    setScreen("role");
+  }
+
+  if (
+    room?.phase === "night" ||
+    room?.phase === "day" ||
+    room?.phase === "finished"
+  ) {
+    setScreen("game");
+  }
+}, [room?.phase, introSkipped]);
+
+
+  
+async function refreshRoom() {
+  if (!room?.id || !supabase) return;
+
+  try {
+    const [{ data: r, error: roomError }, { data: p, error: playersError }] =
+      await Promise.all([
+        supabase.from("rooms").select("*").eq("id", room.id).single(),
+        supabase
+          .from("room_players")
+          .select("id,nickname,is_host,is_alive,intro_skipped,joined_at")
+          .eq("room_id", room.id)
+          .order("joined_at")
+      ]);
+
+    if (roomError) throw roomError;
+    if (playersError) throw playersError;
+
     if (r) setRoom(r);
     if (p) setPlayers(p);
+
     if (r?.phase && r.phase !== "lobby") {
-      const { data: role } = await supabase.rpc("get_my_role", { p_room_code: r.code });
+      const { data: role, error: roleError } = await supabase.rpc(
+        "get_my_role",
+        { p_room_code: r.code }
+      );
+
+      if (roleError) throw roleError;
       if (role) setMyRole(role);
     }
+  } catch (e) {
+    setMessage(e.message);
   }
+}
+
 
   async function createRoom() {
     if (!supabase) return setMessage("Le site n'est pas encore connecté à Supabase. Suis le guide INSTALLATION.md.");
@@ -285,36 +325,92 @@ async function leaveRoom() {
         </section>
       )}
 
-      {screen === "intro" && room && (
-        <section className="cinematic">
-          <video
-            className="intro-video"
-            src="/videos/intro.mp4.mp4"
-            autoPlay
-            playsInline
-            onEnded={skipIntro}
-          />
+      
+{screen === "intro" && room && (
+  <section className="cinematic">
+    <video
+      className="intro-video"
+      src="/videos/intro.mp4.mp4"
+      autoPlay
+      playsInline
+      onEnded={skipIntro}
+    />
 
-          <div className="cinematic-overlay" />
+    <div className="cinematic-overlay" />
 
-          <div className="cinematic-content">
-            <button
-            type="button"
-             className="primary-button"
-             disabled={busy}
-            onClick={skipIntro}
-            >
-              SKIP INTRO
-            </button>
+    <div className="cinematic-content">
+      <button
+        type="button"
+        className="primary-button"
+        disabled={busy}
+        onClick={skipIntro}
+      >
+        SKIP INTRO
+      </button>
 
-            <p className="small-note">
-              The other players will also see the transition.
-            </p>
+      <p className="small-note">
+        Your role will be revealed after the introduction.
+      </p>
 
-            {message && <div className="error">{message}</div>}
-          </div>
-        </section>
+      {message && <div className="error">{message}</div>}
+    </div>
+  </section>
+)}
+
+
+{screen === "role" && room && (
+  <section className="role-screen">
+    <div className="role-content">
+      <p className="eyebrow">THE LAST SUPPER</p>
+      <h1>Your role</h1>
+
+      {myRole ? (
+        <>
+          <h2>{myRole.role_name}</h2>
+          <p>Discover your identity and prepare for the night.</p>
+        </>
+      ) : (
+        <p>Loading your role...</p>
       )}
+    </div>
+  </section>
+)}
+
+
+{screen === "role" && room && (
+  <section className="panel-page">
+    <div className="panel game-panel">
+      <p className="eyebrow">THE LAST SUPPER · JERUSALEM</p>
+
+      <h2>Your destiny is revealed</h2>
+
+      <div className="role-card">
+        <p className="eyebrow">YOUR SECRET ROLE</p>
+
+        <div className="role-seal">✦</div>
+
+        <h3>{myRole?.role_name || "Role loading..."}</h3>
+
+        <p className="role-description">
+          {roleDetails[myRole?.role_name] || "Your mission will soon be revealed."}
+        </p>
+      </div>
+
+      <p className="small-note">
+        Keep your identity secret from the other disciples.
+      </p>
+
+      <button
+        className="primary-button"
+        onClick={() => setScreen("game")}
+      >
+        ENTER THE GAME
+      </button>
+
+      {message && <div className="error">{message}</div>}
+    </div>
+  </section>
+)}
 
 
       {screen === "game" && room && (
