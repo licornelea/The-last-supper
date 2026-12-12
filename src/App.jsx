@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState, useRef} from "react";
 import { createClient } from "@supabase/supabase-js";
 import { ArrowLeft, Copy, DoorOpen, Eye, EyeOff, KeyRound, Moon, Play, ScrollText, Users, Volume2, VolumeX } from "lucide-react";
 
@@ -32,6 +32,7 @@ function App() {
   const [introSkipped, setIntroSkipped] = useState(false);
   const [showRole, setShowRole] = useState(false);
   const [muted, setMuted] = useState(true);
+  const videoRef = useRef(null);
   const [sessionReady, setSessionReady] = useState(false);
 
   const isConfigured = Boolean(supabase);
@@ -292,18 +293,33 @@ async function leaveRoom() {
       {screen === "intro" && room && (
         <section className="cinematic">
           <video
+            ref={videoRef}
             className="intro-video"
             src="/videos/intro.mp4.mp4"
             autoPlay
+            muted={muted}
             playsInline
-            controls
             onEnded={skipIntro}
           />
 
           <div className="cinematic-overlay" />
 
+          <button
+            type="button"
+            className="sound-toggle"
+            onClick={() => {
+              if (videoRef.current) {
+                videoRef.current.muted = !muted;
+              }
+              setMuted(!muted);
+            }}
+          >
+            {muted ? "SOUND OFF" : "SOUND ON"}
+          </button>
+
           <div className="cinematic-content">
             <button
+            type="button"
              className="primary-button"
              disabled={busy}
             onClick={skipIntro}
