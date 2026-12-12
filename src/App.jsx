@@ -323,20 +323,35 @@ async function leaveRoom() {
 
       {screen === "intro" && room && (
         <section className="cinematic">
-          <div className="cinematic-bg"/>
-          <div className="cinematic-overlay"/>
+          <video
+            className="intro-video"
+            src="/videos/intro.mp4.mp4"
+            autoPlay
+            muted
+            playsInline
+            onEnded={skipIntro}
+          />
+
+          <div className="cinematic-overlay" />
+
           <div className="cinematic-content">
-            <p className="eyebrow">JERUSALEM · YEAR 33</p>
-            <h2>The last<br/><em>supper</em></h2>
-            <p>The city grows quiet. In a house in Jerusalem, the disciples gather around the table. An announcement is about to change the course of the evening.</p>
-            <div className="cinematic-steps"><span>JERUSALEM</span><i>—</i><span>THE UPPER ROOM</span><i>—</i><span>THE LAST SUPPER</span></div>
-            <p className="scripture-note">Le récit biblique et les paroles de Jésus seront intégrés après validation des passages des Évangiles.</p>
-            <button className="primary-button" disabled={busy} onClick={skipIntro}><Play size={15} fill="currentColor"/> SKIP INTRO</button>
-            <p className="small-note">The other players will also see the transition.</p>
+            <button
+             className="primary-button"
+             disabled={busy}
+            onClick={skipIntro}
+            >
+              SKIP INTRO
+            </button>
+
+            <p className="small-note">
+              The other players will also see the transition.
+            </p>
+
             {message && <div className="error">{message}</div>}
           </div>
         </section>
       )}
+
 
       {screen === "game" && room && (
         <section className="panel-page">
