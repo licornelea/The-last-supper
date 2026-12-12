@@ -295,8 +295,8 @@ async function leaveRoom() {
             className="intro-video"
             src="/videos/intro.mp4.mp4"
             autoPlay
-            muted
             playsInline
+            controls
             onEnded={skipIntro}
           />
 
