@@ -231,38 +231,6 @@ async function leaveRoom() {
 )}
 
 
-{screen === "intro" && room && (
-  <section className="cinematic">
-    <video
-      className="intro-video"
-      src="/videos/intro.mp4"
-      autoPlay
-      muted
-      playsInline
-      onEnded={skipIntro}
-    />
-
-    <div className="cinematic-overlay" />
-
-    <div className="cinematic-content">
-      <button
-        className="primary-button"
-        disabled={busy}
-        onClick={skipIntro}
-      >
-        SKIP INTRO
-      </button>
-
-      <p className="small-note">
-        The other players will also see the transition.
-      </p>
-
-      {message && <div className="error">{message}</div>}
-    </div>
-  </section>
-)}
-
-
       {screen === "setup" && (
         <section className="panel-page">
           <button className="back-button" onClick={() => setScreen("home")}><ArrowLeft size={16}/> Return to Jerusalem</button>
