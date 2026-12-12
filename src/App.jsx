@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState, useRef} from "react";
+import React, { useEffect, useMemo, useState} from "react";
 import { createClient } from "@supabase/supabase-js";
 import { ArrowLeft, Copy, DoorOpen, Eye, EyeOff, KeyRound, Moon, Play, ScrollText, Users, Volume2, VolumeX } from "lucide-react";
 
@@ -31,8 +31,6 @@ function App() {
   const [copied, setCopied] = useState(false);
   const [introSkipped, setIntroSkipped] = useState(false);
   const [showRole, setShowRole] = useState(false);
-  const [muted, setMuted] = useState(true);
-  const videoRef = useRef(null);
   const [sessionReady, setSessionReady] = useState(false);
 
   const isConfigured = Boolean(supabase);
@@ -203,9 +201,6 @@ async function leaveRoom() {
           <span className="mark">✦</span><span>THE LAST SUPPER</span>
         </button>
         <div className="top-actions">
-          <button className="icon-button" title={muted ? "Activate sound" : "Turn off sound"} onClick={() => setMuted(!muted)}>
-            {muted ? <VolumeX size={17}/> : <Volume2 size={17}/>}
-          </button>
           <span className="top-caption">THE LAST SUPPER</span>
         </div>
       </header>
@@ -293,29 +288,14 @@ async function leaveRoom() {
       {screen === "intro" && room && (
         <section className="cinematic">
           <video
-            ref={videoRef}
             className="intro-video"
             src="/videos/intro.mp4.mp4"
             autoPlay
-            muted={muted}
             playsInline
             onEnded={skipIntro}
           />
 
           <div className="cinematic-overlay" />
-
-          <button
-            type="button"
-            className="sound-toggle"
-            onClick={() => {
-              if (videoRef.current) {
-                videoRef.current.muted = !muted;
-              }
-              setMuted(!muted);
-            }}
-          >
-            {muted ? "SOUND OFF" : "SOUND ON"}
-          </button>
 
           <div className="cinematic-content">
             <button
