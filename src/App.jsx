@@ -7,7 +7,7 @@ const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 const supabase = supabaseUrl && supabaseKey ? createClient(supabaseUrl, supabaseKey) : null;
 
 const roleDetails = {
-  "John — The Captain": "Your vote counts twice during elimination votes.",
+  "John — The Beloved": "Your vote counts twice during elimination votes.",
   "Thomas — The Seer": "Every night, you can secretly discover another player's role.",
   "Peter — The Hunter": "When you are eliminated, you can immediately eliminate a player of your choice.",
   "Matthew — The Collector": "Starting from the third voting round, you may use your gold coin once to secretly ask the Game Master who Judas is without telling the other players.",
@@ -32,6 +32,31 @@ function App() {
   const [introSkipped, setIntroSkipped] = useState(false);
   const [showRole, setShowRole] = useState(false);
   const [sessionReady, setSessionReady] = useState(false);
+
+
+const roleDetails = {
+  "John — The Beloved":
+    "Your vote counts twice during elimination votes.",
+
+  "Thomas — The Seer":
+    "Each night, you can discover the role of one player.",
+
+  "Peter — The Hunter":
+    "If you are eliminated, you can take out another player with you.",
+
+  "Matthew — The Collector":
+    "Once per game, you can secretly ask The Game Master who Judas is but cannot tell the other players.",
+
+  "James — The Watchman":
+    "If Judas eliminates you, you have one more chance to stay in the game.",
+
+  "Judas":
+    "Your mission is to secretly eliminate the disciples.",
+
+  "Faithful Disciple":
+    "You have no special power. Your mission is to identify Judas."
+};
+
 
   const isConfigured = Boolean(supabase);
   const isHost = room && myPlayerId && room.host_player_id === myPlayerId;
@@ -60,31 +85,25 @@ function App() {
     return () => { supabase.removeChannel(channel); };
   }, [room?.id]);
 
-  
+
 useEffect(() => {
-  if (room?.phase === "lobby") {
+  if (!room) return;
+
+  if (room.phase === "lobby") {
     setScreen("lobby");
-  }
-
-  if (room?.phase === "intro" && !introSkipped) {
+  } else if (room.phase === "intro" && !introSkipped) {
     setScreen("intro");
-  }
-
-  if (room?.phase === "intro" && introSkipped) {
+  } else if (room.phase === "intro" && introSkipped) {
     setScreen("role");
-  }
-
-  if (
-    room?.phase === "night" ||
-    room?.phase === "day" ||
-    room?.phase === "finished"
+  } else if (
+    ["night", "day", "finished"].includes(room.phase)
   ) {
-    setScreen("game");
+    if (screen !== "role") {
+      setScreen("game");
+    }
   }
 }, [room?.phase, introSkipped]);
 
-
-  
 async function refreshRoom() {
   if (!room?.id || !supabase) return;
 
@@ -175,17 +194,42 @@ async function refreshRoom() {
     } catch (e) { setMessage(e.message); }
     finally { setBusy(false); }
   }
+ 
 
-  async function skipIntro() {
-    setBusy(true);
-    try {
-      const { error } = await supabase.rpc("skip_intro", { p_room_code: room.code });
-      if (error) throw error;
-      setIntroSkipped(true);
-      await refreshRoom();
-    } catch (e) { setMessage(e.message); }
-    finally { setBusy(false); }
+async function skipIntro() {
+  if (busy) return;
+
+  setBusy(true);
+  setMessage("");
+
+  try {
+    const { error } = await supabase.rpc("skip_intro", {
+      p_room_code: room.code
+    });
+
+    if (error) throw error;
+
+    setIntroSkipped(true);
+
+    const { data: role, error: roleError } = await supabase.rpc(
+      "get_my_role",
+      { p_room_code: room.code }
+    );
+
+    if (roleError) throw roleError;
+
+    setMyRole(role);
+    setScreen("role");
+
+    await refreshRoom();
+
+  } catch (e) {
+    setMessage(e.message);
+  } finally {
+    setBusy(false);
   }
+}
+
 
   async function copyRoomLink() {
     try {
@@ -223,8 +267,8 @@ async function leaveRoom() {
     window.history.replaceState({}, "", "/");
 
   } catch (error) {
-    console.error("Erreur leave_room :", error);
-    setMessage("Impossible de quitter la salle : " + error.message);
+    console.error("Error leave_room :", error);
+    setMessage("Impossible to leave room : " + error.message);
   } finally {
     setBusy(false);
   }
@@ -357,26 +401,6 @@ async function leaveRoom() {
   </section>
 )}
 
-
-{screen === "role" && room && (
-  <section className="role-screen">
-    <div className="role-content">
-      <p className="eyebrow">THE LAST SUPPER</p>
-      <h1>Your role</h1>
-
-      {myRole ? (
-        <>
-          <h2>{myRole.role_name}</h2>
-          <p>Discover your identity and prepare for the night.</p>
-        </>
-      ) : (
-        <p>Loading your role...</p>
-      )}
-    </div>
-  </section>
-)}
-
-
 {screen === "role" && room && (
   <section className="panel-page">
     <div className="panel game-panel">
@@ -402,7 +426,10 @@ async function leaveRoom() {
 
       <button
         className="primary-button"
-        onClick={() => setScreen("game")}
+        onClick={() => {
+          setShowRole(false);
+          setScreen("game");
+        }}
       >
         ENTER THE GAME
       </button>
